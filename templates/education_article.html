@@ -1,0 +1,67 @@
+/* Education Page Styles */
+.education-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.education-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid transparent;
+}
+
+.education-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    border-color: #9c27b0;
+}
+
+.education-icon {
+    font-size: 2rem;
+    color: #9c27b0;
+    margin-bottom: 1rem;
+}
+
+.education-card h3 {
+    color: #333;
+    margin: 0.5rem 0;
+    font-size: 1.25rem;
+}
+
+.education-card p {
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.btn-small {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    background: #9c27b0;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.btn-small:hover {
+    background: #7b1fa2;
+    transform: translateY(-2px);
+}
+
+/* Article-specific styles already included in the template */
+
+/* Search and filter styles already included */

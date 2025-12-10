@@ -1,0 +1,596 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <h2>Education Resources</h2>
+        </div>
+        
+        <div class="education-grid">
+            <!-- Card 1 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-female"></i>
+                </div>
+                <h3>Menstrual Cycle Basics</h3>
+                <p>Learn about the four phases of your menstrual cycle and what happens during each phase.</p>
+                <button class="btn btn-small read-more-btn" data-id="1">Read More</button>
+            </div>
+            
+            <!-- Card 2 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-egg"></i>
+                </div>
+                <h3>Understanding Ovulation</h3>
+                <p>How to identify ovulation signs and track your fertile window accurately.</p>
+                <button class="btn btn-small read-more-btn" data-id="2">Read More</button>
+            </div>
+            
+            <!-- Card 3 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h3>Fertility Awareness</h3>
+                <p>Methods for tracking fertility including BBT, cervical mucus, and cycle tracking.</p>
+                <button class="btn btn-small read-more-btn" data-id="3">Read More</button>
+            </div>
+            
+            <!-- Card 4 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h3>When to See a Doctor</h3>
+                <p>Signs that indicate you should consult with a healthcare professional.</p>
+                <button class="btn btn-small read-more-btn" data-id="4">Read More</button>
+            </div>
+            
+            <!-- Card 5 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-apple-alt"></i>
+                </div>
+                <h3>Nutrition for Fertility</h3>
+                <p>Dietary recommendations to support reproductive health.</p>
+                <button class="btn btn-small read-more-btn" data-id="5">Read More</button>
+            </div>
+            
+            <!-- Card 6 -->
+            <div class="education-card">
+                <div class="education-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Mental Health & Stress</h3>
+                <p>Managing stress and maintaining mental wellbeing during fertility journeys.</p>
+                <button class="btn btn-small read-more-btn" data-id="6">Read More</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Read More Content -->
+<div id="educationModal" class="education-modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <div class="modal-header">
+            <div class="modal-icon"></div>
+            <h2 id="modal-title"></h2>
+        </div>
+        <div id="modal-body" class="modal-body">
+            <!-- Content will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Modal Styles */
+    .education-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .modal-content {
+        background-color: white;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 800px;
+        max-height: 80vh;
+        overflow-y: auto;
+        position: relative;
+        animation: modalFadeIn 0.3s;
+    }
+    
+    .close-modal {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        cursor: pointer;
+        color: #666;
+    }
+    
+    .close-modal:hover {
+        color: #000;
+    }
+    
+    .modal-header {
+        padding: 30px 40px 20px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .modal-header .modal-icon {
+        font-size: 24px;
+        color: #6d28d9;
+    }
+    
+    .modal-body {
+        padding: 30px 40px;
+        line-height: 1.6;
+    }
+    
+    .modal-body h3 {
+        color: #6d28d9;
+        margin: 25px 0 10px;
+    }
+    
+    .modal-body h4 {
+        color: #7c3aed;
+        margin: 20px 0 10px;
+    }
+    
+    .modal-body p {
+        margin-bottom: 15px;
+    }
+    
+    .modal-body ul {
+        margin-left: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .modal-body li {
+        margin-bottom: 8px;
+    }
+    
+    .highlight-box {
+        background-color: #f5f3ff;
+        border-left: 4px solid #6d28d9;
+        padding: 20px;
+        margin: 25px 0;
+        border-radius: 0 8px 8px 0;
+    }
+    
+    @keyframes modalFadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+    // Complete content data for all educational topics
+    const educationContent = {
+        1: {
+            title: "Menstrual Cycle Basics",
+            icon: "fas fa-female",
+            content: `
+                <h3>The Four Phases of Your Menstrual Cycle</h3>
+                <p>The menstrual cycle is typically 28 days long, but can range from 21 to 35 days. It consists of four main phases:</p>
+                
+                <h4>1. Menstrual Phase (Days 1-5)</h4>
+                <p>This phase begins on the first day of your period. The uterus sheds its lining, resulting in menstrual bleeding that typically lasts 3-7 days.</p>
+                <ul>
+                    <li>Hormone levels are at their lowest</li>
+                    <li>Energy levels may be lower than usual</li>
+                    <li>Common symptoms include cramps, bloating, and fatigue</li>
+                </ul>
+                
+                <h4>2. Follicular Phase (Days 1-13)</h4>
+                <p>Starts on the first day of menstruation and ends with ovulation. The pituitary gland releases FSH, stimulating ovarian follicles.</p>
+                <ul>
+                    <li>Follicles contain immature eggs</li>
+                    <li>One follicle becomes dominant</li>
+                    <li>Estrogen levels rise, thickening the uterine lining</li>
+                </ul>
+                
+                <h4>3. Ovulation Phase (Day 14)</h4>
+                <p>The mature egg is released from the ovary, triggered by a surge in LH (luteinizing hormone).</p>
+                <ul>
+                    <li>Most fertile window: 3 days before to 1 day after ovulation</li>
+                    <li>May experience mittelschmerz (ovulation pain)</li>
+                    <li>Cervical mucus becomes clear and stretchy (egg-white consistency)</li>
+                </ul>
+                
+                <h4>4. Luteal Phase (Days 15-28)</h4>
+                <p>After ovulation, the ruptured follicle becomes the corpus luteum, producing progesterone.</p>
+                <ul>
+                    <li>Progesterone prepares uterine lining for potential pregnancy</li>
+                    <li>If no fertilization occurs, hormone levels drop</li>
+                    <li>PMS symptoms may appear in the final days</li>
+                </ul>
+                
+                <div class="highlight-box">
+                    <strong>Tracking Tip:</strong> Use a calendar or app to track your cycle length and symptoms for better understanding. Average cycles last 28 days, but variations are normal.
+                </div>
+            `
+        },
+        2: {
+            title: "Understanding Ovulation",
+            icon: "fas fa-egg",
+            content: `
+                <h3>Identifying Ovulation Signs and Fertile Window</h3>
+                <p>Ovulation is the release of a mature egg from the ovary, typically occurring around day 14 of a 28-day cycle.</p>
+                
+                <h4>Key Signs of Ovulation:</h4>
+                <ul>
+                    <li><strong>Cervical Mucus Changes:</strong> Becomes clear, stretchy, and resembles raw egg whites</li>
+                    <li><strong>Basal Body Temperature (BBT):</strong> Rises slightly (0.4-1.0°F) after ovulation</li>
+                    <li><strong>Cervical Position:</strong> Rises higher, becomes softer, and opens slightly</li>
+                    <li><strong>Ovulation Pain:</strong> Mild pelvic or lower abdominal pain (mittelschmerz)</li>
+                    <li><strong>LH Surge:</strong> Detected by ovulation predictor kits</li>
+                    <li><strong>Increased Libido:</strong> Natural increase in sexual desire</li>
+                    <li><strong>Breast Tenderness:</strong> May occur around ovulation</li>
+                </ul>
+                
+                <h4>Fertile Window Timing:</h4>
+                <p>Your fertile window includes the 5 days before ovulation and the day of ovulation itself. Sperm can survive in the female reproductive tract for up to 5 days, while the egg is viable for 12-24 hours after release.</p>
+                
+                <h4>Tracking Methods:</h4>
+                <p><strong>1. Calendar Method:</strong> Track cycle length over 6 months to predict ovulation day</p>
+                <p><strong>2. BBT Charting:</strong> Take temperature every morning before rising</p>
+                <p><strong>3. Cervical Mucus Monitoring:</strong> Observe daily changes in discharge</p>
+                <p><strong>4. Ovulation Predictor Kits:</strong> Detect LH surge in urine</p>
+                <p><strong>5. Fertility Monitors:</strong> Digital devices that track multiple hormones</p>
+                <p><strong>6. Saliva Ferning Tests:</strong> Observe crystal patterns in dried saliva</p>
+                
+                <div class="highlight-box">
+                    <strong>Important:</strong> If you're not detecting ovulation signs or have irregular cycles for 3+ months, consult with a healthcare provider for evaluation.
+                </div>
+            `
+        },
+        3: {
+            title: "Fertility Awareness",
+            icon: "fas fa-heartbeat",
+            content: `
+                <h3>Fertility Awareness Methods (FAM)</h3>
+                <p>Fertility awareness involves tracking natural signs to identify fertile and infertile phases of your cycle for both achieving and avoiding pregnancy.</p>
+                
+                <h4>Primary Fertility Signs to Track:</h4>
+                
+                <h4>1. Basal Body Temperature (BBT)</h4>
+                <ul>
+                    <li>Take temperature first thing every morning before any activity</li>
+                    <li>Use a digital basal thermometer (accurate to 0.1°F)</li>
+                    <li>Temperature rises 0.4-1.0°F after ovulation</li>
+                    <li>Requires consistent tracking for 3+ cycles for accuracy</li>
+                </ul>
+                
+                <h4>2. Cervical Mucus Observations</h4>
+                <ul>
+                    <li><strong>Dry/Sticky:</strong> Infertile phase</li>
+                    <li><strong>Creamy/Lotion-like:</strong> Approaching fertility</li>
+                    <li><strong>Egg-white/Watery:</strong> Peak fertility (ovulation imminent)</li>
+                    <li><strong>Check:</strong> Upon waking, before/after urination, or during shower</li>
+                </ul>
+                
+                <h4>3. Cervical Position Changes</h4>
+                <ul>
+                    <li><strong>Low, Firm, Closed:</strong> Infertile phase</li>
+                    <li><strong>High, Soft, Open:</strong> Fertile phase</li>
+                    <li>Check daily at same time (after shower recommended)</li>
+                </ul>
+                
+                <h4>4. Secondary Symptoms:</h4>
+                <ul>
+                    <li>Ovulation pain (mittelschmerz)</li>
+                    <li>Light spotting</li>
+                    <li>Breast tenderness</li>
+                    <li>Increased sex drive</li>
+                    <li>Abdominal bloating</li>
+                </ul>
+                
+                <h4>FAM Methods Comparison:</h4>
+                <ul>
+                    <li><strong>Symptothermal Method:</strong> Combines BBT + cervical mucus (98% effective)</li>
+                    <li><strong>Billings Ovulation Method:</strong> Focuses on cervical mucus patterns</li>
+                    <li><strong>Creighton Model:</strong> Standardized mucus observations</li>
+                    <li><strong>Marquette Method:</strong> Uses fertility monitor + mucus observations</li>
+                </ul>
+                
+                <div class="highlight-box">
+                    <strong>Best Practice:</strong> Consider taking a certified FAM course or working with an instructor for accurate chart interpretation, especially when using for birth control.
+                </div>
+            `
+        },
+        4: {
+            title: "When to See a Doctor",
+            icon: "fas fa-stethoscope",
+            content: `
+                <h3>When to Seek Medical Help for Reproductive Health</h3>
+                <p>Recognizing when to seek professional help is crucial for maintaining reproductive health and addressing potential issues early.</p>
+                
+                <h4>Immediate Medical Attention Needed:</h4>
+                <ul>
+                    <li><strong>Severe Pelvic Pain:</strong> Sudden, intense pain that disrupts daily activities</li>
+                    <li><strong>Heavy Bleeding:</strong> Soaking through a pad/tampon every 1-2 hours</li>
+                    <li><strong>Fever with Pelvic Pain:</strong> Could indicate infection or PID</li>
+                    <li><strong>Suspected Ectopic Pregnancy:</strong> Sharp pain with dizziness or fainting</li>
+                </ul>
+                
+                <h4>Schedule a Doctor's Visit If You Experience:</h4>
+                
+                <h4>Menstrual Concerns:</h4>
+                <ul>
+                    <li>No period for 90+ days (outside of pregnancy)</li>
+                    <li>Extremely heavy periods requiring double protection</li>
+                    <li>Periods lasting longer than 7 days</li>
+                    <li>Severe menstrual cramps not relieved by OTC medication</li>
+                    <li>Bleeding between periods or after sex</li>
+                    <li>Sudden changes in menstrual pattern after age 40</li>
+                </ul>
+                
+                <h4>Fertility Concerns (if trying to conceive):</h4>
+                <ul>
+                    <li>No pregnancy after 1 year of trying (under 35)</li>
+                    <li>No pregnancy after 6 months of trying (over 35)</li>
+                    <li>Irregular cycles (varying by 7+ days consistently)</li>
+                    <li>Known or suspected ovulation problems</li>
+                    <li>Two or more miscarriages</li>
+                    <li>Male factor concerns (low sperm count, erectile dysfunction)</li>
+                </ul>
+                
+                <h4>Pain and Discomfort:</h4>
+                <ul>
+                    <li>Pain during intercourse</li>
+                    <li>Chronic pelvic pain unrelated to menstruation</li>
+                    <li>Painful bowel movements during period</li>
+                    <li>Severe PMS or PMDD affecting daily life</li>
+                </ul>
+                
+                <h4>Other Warning Signs:</h4>
+                <ul>
+                    <li>Unusual vaginal discharge with odor, color change, or itching</li>
+                    <li>Hair growth in unusual places or sudden hair loss</li>
+                    <li>Unexplained weight gain or difficulty losing weight</li>
+                    <li>Severe acne developing in adulthood</li>
+                    <li>Symptoms of thyroid issues (fatigue, temperature sensitivity)</li>
+                </ul>
+                
+                <h4>What to Bring to Your Appointment:</h4>
+                <ul>
+                    <li>Cycle tracking charts (3+ months)</li>
+                    <li>List of symptoms and when they occur</li>
+                    <li>Family medical history</li>
+                    <li>Current medications and supplements</li>
+                    <li>Questions prepared in advance</li>
+                </ul>
+                
+                <div class="highlight-box">
+                    <strong>Remember:</strong> You know your body best. If something doesn't feel right, trust your instincts and seek medical advice. Early intervention often leads to better outcomes.
+                </div>
+            `
+        },
+        5: {
+            title: "Nutrition for Fertility",
+            icon: "fas fa-apple-alt",
+            content: `
+                <h3>Dietary Support for Reproductive Health</h3>
+                <p>Nutrition plays a crucial role in hormonal balance, egg quality, sperm health, and overall reproductive function.</p>
+                
+                <h4>Essential Nutrients for Fertility:</h4>
+                
+                <h4>1. Folic Acid/Folate</h4>
+                <ul>
+                    <li><strong>Why:</strong> Prevents neural tube defects, supports ovulation</li>
+                    <li><strong>Sources:</strong> Leafy greens, lentils, avocado, fortified grains</li>
+                    <li><strong>Recommended:</strong> 400-800 mcg daily (begin 3 months before conception)</li>
+                </ul>
+                
+                <h4>2. Omega-3 Fatty Acids</h4>
+                <ul>
+                    <li><strong>Why:</strong> Reduces inflammation, regulates hormones</li>
+                    <li><strong>Sources:</strong> Salmon, walnuts, chia seeds, flaxseeds</li>
+                    <li><strong>Recommended:</strong> 2-3 servings of fatty fish per week</li>
+                </ul>
+                
+                <h4>3. Iron</h4>
+                <ul>
+                    <li><strong>Why:</strong> Prevents anemia, supports ovulation</li>
+                    <li><strong>Sources:</strong> Lean red meat, spinach, beans, fortified cereals</li>
+                    <li><strong>Tip:</strong> Pair with Vitamin C for better absorption</li>
+                </ul>
+                
+                <h4>4. Antioxidants (Vitamins C, E, Selenium)</h4>
+                <ul>
+                    <li><strong>Why:</strong> Protects eggs and sperm from oxidative damage</li>
+                    <li><strong>Sources:</strong> Berries, nuts, seeds, citrus fruits</li>
+                </ul>
+                
+                <h4>5. Zinc</h4>
+                <ul>
+                    <li><strong>Why:</strong> Crucial for DNA synthesis, hormone production</li>
+                    <li><strong>Sources:</strong> Oysters, pumpkin seeds, beef, chickpeas</li>
+                </ul>
+                
+                <h4>Fertility-Friendly Eating Patterns:</h4>
+                <ul>
+                    <li><strong>Mediterranean Diet:</strong> Rich in vegetables, healthy fats, whole grains</li>
+                    <li><strong>Balanced Plate:</strong> ½ vegetables, ¼ lean protein, ¼ whole grains</li>
+                    <li><strong>Regular Meals:</strong> Avoid skipping meals to maintain blood sugar</li>
+                    <li><strong>Healthy Fats:</strong> Emphasize monounsaturated and omega-3 fats</li>
+                </ul>
+                
+                <h4>Foods to Limit or Avoid:</h4>
+                <ul>
+                    <li><strong>Trans Fats:</strong> Found in processed/fried foods</li>
+                    <li><strong>High-Mercury Fish:</strong> Swordfish, king mackerel, tilefish</li>
+                    <li><strong>Excessive Caffeine:</strong> Limit to 200mg daily (≈2 cups coffee)</li>
+                    <li><strong>Alcohol:</strong> Consider avoiding when trying to conceive</li>
+                    <li><strong>High-Sugar Foods:</strong> Can disrupt insulin and hormone balance</li>
+                </ul>
+                
+                <h4>BMI and Fertility:</h4>
+                <ul>
+                    <li><strong>Underweight (BMI <18.5):</strong> Can disrupt ovulation</li>
+                    <li><strong>Overweight (BMI 25-30):</strong> May affect hormone balance</li>
+                    <li><strong>Obese (BMI >30):</strong> Can reduce conception chances</li>
+                    <li><strong>Goal:</strong> Maintain BMI between 18.5-24.9</li>
+                </ul>
+                
+                <h4>Hydration:</h4>
+                <ul>
+                    <li>Aim for 8-10 glasses of water daily</li>
+                    <li>Limit sugary drinks and excessive caffeine</li>
+                    <li>Herbal teas (red raspberry leaf, nettle) can be supportive</li>
+                </ul>
+                
+                <div class="highlight-box">
+                    <strong>Important:</strong> Consider consulting a registered dietitian specializing in fertility for personalized nutrition guidance, especially if you have PCOS, endometriosis, or other conditions.
+                </div>
+            `
+        },
+        6: {
+            title: "Mental Health & Stress",
+            icon: "fas fa-brain",
+            content: `
+                <h3>Managing Emotional Wellbeing During Fertility Journeys</h3>
+                <p>The connection between mental health and reproductive function is significant. Stress management is not just about feeling better—it can positively impact fertility outcomes.</p>
+                
+                <h4>How Stress Affects Fertility:</h4>
+                <ul>
+                    <li><strong>Hormonal Disruption:</strong> Chronic stress elevates cortisol, which can interfere with reproductive hormones</li>
+                    <li><strong>Cycle Irregularities:</strong> Stress can cause anovulation or irregular cycles</li>
+                    <li><strong>Reduced Libido:</strong> High stress decreases sexual desire and frequency</li>
+                    <li><strong>Impact on Treatment:</strong> Stress can affect IVF/IUI success rates</li>
+                    <li><strong>Emotional Toll:</strong> Can lead to anxiety, depression, and relationship strain</li>
+                </ul>
+                
+                <h4>Effective Stress Management Techniques:</h4>
+                
+                <h4>1. Mindfulness and Meditation</h4>
+                <ul>
+                    <li>Daily meditation (even 10 minutes helps)</li>
+                    <li>Mindfulness apps (Headspace, Calm, Insight Timer)</li>
+                    <li>Deep breathing exercises (4-7-8 technique)</li>
+                    <li>Body scan meditations for tension release</li>
+                </ul>
+                
+                <h4>2. Physical Activity</h4>
+                <ul>
+                    <li><strong>Moderate Exercise:</strong> 30 minutes most days (walking, swimming, yoga)</li>
+                    <li><strong>Avoid Overtraining:</strong> Excessive exercise can negatively impact fertility</li>
+                    <li><strong>Yoga:</strong> Fertility-focused or restorative yoga classes</li>
+                    <li><strong>Tai Chi/Qigong:</strong> Gentle movement with breath awareness</li>
+                </ul>
+                
+                <h4>3. Emotional Support Strategies</h4>
+                <ul>
+                    <li><strong>Fertility Counseling:</strong> Specialist therapists for reproductive issues</li>
+                    <li><strong>Support Groups:</strong> In-person or online communities</li>
+                    <li><strong>Journaling:</strong> Express emotions, track feelings, reduce rumination</li>
+                    <li><strong>Partner Communication:</strong> Regular check-ins about feelings and needs</li>
+                </ul>
+                
+                <h4>4. Lifestyle Adjustments</h4>
+                <ul>
+                    <li><strong>Set Boundaries:</strong> Limit fertility talk with well-meaning friends/family</li>
+                    <li><strong>Digital Detox:</strong> Take breaks from fertility apps and forums</li>
+                    <li><strong>Work-Life Balance:</strong> Consider adjusting work demands if possible</li>
+                    <li><strong>Sleep Hygiene:</strong> Prioritize 7-9 hours of quality sleep</li>
+                </ul>
+                
+                <h4>Recognizing When to Seek Professional Help:</h4>
+                <ul>
+                    <li>Persistent feelings of sadness or hopelessness</li>
+                    <li>Loss of interest in activities you used to enjoy</li>
+                    <li>Anxiety that interferes with daily functioning</li>
+                    <li>Strained relationships due to fertility stress</li>
+                    <li>Using unhealthy coping mechanisms (alcohol, isolation)</li>
+                    <li>Thoughts of self-harm or harming others</li>
+                </ul>
+                
+                <h4>Coping with Specific Challenges:</h4>
+                <ul>
+                    <li><strong>Negative Tests:</strong> Allow grief, then create a self-care plan</li>
+                    <li><strong>Social Events:</strong> Have an exit strategy for difficult situations</li>
+                    <li><strong>Unsolicited Advice:</strong> Prepare polite responses in advance</li>
+                    <li><strong>Treatment Decisions:</strong> Make lists of pros/cons, consult professionals</li>
+                </ul>
+                
+                <h4>Resources for Support:</h4>
+                <ul>
+                    <li><strong>RESOLVE:</strong> The National Infertility Association</li>
+                    <li><strong>Fertility counselors and therapists</strong></li>
+                    <li><strong>Online communities with moderation</strong></li>
+                    <li><strong>Mind-body fertility programs</strong></li>
+                </ul>
+                
+                <div class="highlight-box">
+                    <strong>Remember:</strong> Your worth is not defined by your fertility. It's okay to take breaks, set boundaries, and prioritize your mental health throughout this journey. Seeking help is a sign of strength, not weakness.
+                </div>
+            `
+        }
+    };
+
+    // Modal functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const modal = document.getElementById('educationModal');
+        const closeBtn = document.querySelector('.close-modal');
+        const readMoreBtns = document.querySelectorAll('.read-more-btn');
+        
+        // Open modal when Read More is clicked
+        readMoreBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const contentId = this.getAttribute('data-id');
+                const content = educationContent[contentId];
+                
+                if (content) {
+                    document.getElementById('modal-title').textContent = content.title;
+                    document.querySelector('.modal-icon').innerHTML = `<i class="${content.icon}"></i>`;
+                    document.getElementById('modal-body').innerHTML = content.content;
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden'; // Prevent scrolling behind modal
+                }
+            });
+        });
+        
+        // Close modal
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        });
+        
+        // Close modal when clicking outside content
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && modal.style.display === 'flex') {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+    });
+</script>
+{% endblock %}

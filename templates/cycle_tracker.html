@@ -1,0 +1,1241 @@
+<!-- cycle_tracker.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <h2>Cycle Tracker</h2>
+            <p class="subtitle">Track your menstrual cycle, predict ovulation, and monitor fertility windows</p>
+        </div>
+        
+        <!-- Current Cycle Status -->
+        <div class="cycle-status-container">
+            <div class="cycle-status-card today-status">
+                <div class="status-icon">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <div class="status-content">
+                    <h3>Today: <span id="current-date">{{ current_date }}</span></h3>
+                    <div class="status-indicator" id="today-status">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Calculating...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cycle-status-card cycle-day">
+                <div class="status-icon">
+                    <i class="fas fa-arrows-alt-h"></i>
+                </div>
+                <div class="status-content">
+                    <h3>Cycle Day</h3>
+                    <div class="cycle-day-number" id="cycle-day">--</div>
+                    <p class="cycle-phase" id="cycle-phase"></p>
+                </div>
+            </div>
+            
+            <div class="cycle-status-card next-period">
+                <div class="status-icon">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="status-content">
+                    <h3>Next Period</h3>
+                    <div class="date-display" id="next-period-date">--</div>
+                    <p class="days-away" id="next-period-days">-- days away</p>
+                </div>
+            </div>
+            
+            <div class="cycle-status-card fertile-window">
+                <div class="status-icon">
+                    <i class="fas fa-baby"></i>
+                </div>
+                <div class="status-content">
+                    <h3>Fertile Window</h3>
+                    <div class="date-range" id="fertile-window">-- to --</div>
+                    <p class="fertility-status" id="fertility-status">--</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cycle Tracking Input -->
+        <div class="tracking-input-section">
+            <h3>Track Your Cycle</h3>
+            
+            <div class="tracking-form">
+                <div class="form-group">
+                    <label for="period-start">Period Start Date</label>
+                    <input type="date" id="period-start" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="period-length">Period Duration (days)</label>
+                    <select id="period-length" class="form-control">
+                        <option value="3">3 days</option>
+                        <option value="4" selected>4 days</option>
+                        <option value="5">5 days</option>
+                        <option value="6">6 days</option>
+                        <option value="7">7 days</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="cycle-length">Average Cycle Length (days)</label>
+                    <select id="cycle-length" class="form-control">
+                        <option value="21">21 days</option>
+                        <option value="22">22 days</option>
+                        <option value="23">23 days</option>
+                        <option value="24">24 days</option>
+                        <option value="25">25 days</option>
+                        <option value="26">26 days</option>
+                        <option value="27">27 days</option>
+                        <option value="28" selected>28 days</option>
+                        <option value="29">29 days</option>
+                        <option value="30">30 days</option>
+                        <option value="31">31 days</option>
+                        <option value="32">32 days</option>
+                        <option value="33">33 days</option>
+                        <option value="34">34 days</option>
+                        <option value="35">35 days</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="luteal-length">Luteal Phase Length (days)</label>
+                    <select id="luteal-length" class="form-control">
+                        <option value="10">10 days</option>
+                        <option value="11">11 days</option>
+                        <option value="12" selected>12 days</option>
+                        <option value="13">13 days</option>
+                        <option value="14">14 days</option>
+                        <option value="15">15 days</option>
+                        <option value="16">16 days</option>
+                    </select>
+                </div>
+                
+                <button id="track-cycle-btn" class="btn btn-primary">
+                    <i class="fas fa-sync-alt"></i> Update Cycle
+                </button>
+                <button id="add-symptom-btn" class="btn btn-secondary">
+                    <i class="fas fa-plus"></i> Add Symptoms
+                </button>
+            </div>
+        </div>
+        
+        <!-- Cycle Calendar View -->
+        <div class="cycle-calendar-section">
+            <h3>Cycle Calendar</h3>
+            <div class="calendar-controls">
+                <button id="prev-month" class="btn btn-small"><i class="fas fa-chevron-left"></i></button>
+                <h4 id="current-month-year">Loading...</h4>
+                <button id="next-month" class="btn btn-small"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div id="cycle-calendar" class="cycle-calendar">
+                <!-- Calendar will be generated here -->
+            </div>
+            
+            <div class="calendar-legend">
+                <div class="legend-item">
+                    <span class="legend-color period"></span>
+                    <span>Period</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color fertile"></span>
+                    <span>Fertile</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color ovulation"></span>
+                    <span>Ovulation</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color pms"></span>
+                    <span>PMS</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Symptoms and Notes -->
+        <div class="symptoms-section">
+            <div class="symptoms-tracking">
+                <h3>Today's Symptoms & Notes</h3>
+                <div class="symptoms-grid">
+                    <div class="symptom-category">
+                        <h4><i class="fas fa-tint"></i> Flow</h4>
+                        <div class="symptom-options">
+                            <button class="symptom-btn" data-symptom="flow" data-value="light">Light</button>
+                            <button class="symptom-btn" data-symptom="flow" data-value="medium">Medium</button>
+                            <button class="symptom-btn" data-symptom="flow" data-value="heavy">Heavy</button>
+                            <button class="symptom-btn" data-symptom="flow" data-value="spotting">Spotting</button>
+                        </div>
+                    </div>
+                    
+                    <div class="symptom-category">
+                        <h4><i class="fas fa-heart"></i> Symptoms</h4>
+                        <div class="symptom-options">
+                            <button class="symptom-btn" data-symptom="cramps">Cramps</button>
+                            <button class="symptom-btn" data-symptom="headache">Headache</button>
+                            <button class="symptom-btn" data-symptom="backache">Backache</button>
+                            <button class="symptom-btn" data-symptom="bloating">Bloating</button>
+                            <button class="symptom-btn" data-symptom="tenderness">Tenderness</button>
+                            <button class="symptom-btn" data-symptom="fatigue">Fatigue</button>
+                        </div>
+                    </div>
+                    
+                    <div class="symptom-category">
+                        <h4><i class="fas fa-smile"></i> Mood</h4>
+                        <div class="symptom-options">
+                            <button class="symptom-btn" data-symptom="happy">Happy</button>
+                            <button class="symptom-btn" data-symptom="sad">Sad</button>
+                            <button class="symptom-btn" data-symptom="anxious">Anxious</button>
+                            <button class="symptom-btn" data-symptom="irritable">Irritable</button>
+                            <button class="symptom-btn" data-symptom="energetic">Energetic</button>
+                        </div>
+                    </div>
+                    
+                    <div class="symptom-category">
+                        <h4><i class="fas fa-sticky-note"></i> Notes</h4>
+                        <textarea id="daily-notes" placeholder="Add any additional notes..." rows="3"></textarea>
+                        <button id="save-notes" class="btn btn-small">Save Notes</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="symptoms-history">
+                <h3>Recent Symptoms History</h3>
+                <div id="symptoms-history-list">
+                    <!-- Symptoms history will be loaded here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cycle Statistics -->
+        <div class="cycle-statistics">
+            <h3>Cycle Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-cycle-length">--</div>
+                    <div class="stat-label">Avg Cycle Length</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avg-period-length">--</div>
+                    <div class="stat-label">Avg Period Length</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="regularity-score">--%</div>
+                    <div class="stat-label">Regularity</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="cycles-tracked">0</div>
+                    <div class="stat-label">Cycles Tracked</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Symptoms Modal -->
+<div id="symptomsModal" class="symptoms-modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h3>Add Symptoms for <span id="modal-date"></span></h3>
+        <div class="modal-symptoms-grid">
+            <!-- Symptoms options will be populated here -->
+        </div>
+        <button id="save-symptoms" class="btn btn-primary">Save Symptoms</button>
+    </div>
+</div>
+
+<style>
+    /* Cycle Tracker Specific Styles */
+    .cycle-status-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .cycle-status-card {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    
+    .status-icon {
+        font-size: 24px;
+        color: #6d28d9;
+        width: 50px;
+        height: 50px;
+        background: #f5f3ff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .status-content h3 {
+        margin: 0 0 5px 0;
+        font-size: 16px;
+        color: #666;
+    }
+    
+    .cycle-day-number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #6d28d9;
+    }
+    
+    .cycle-phase {
+        font-size: 14px;
+        color: #666;
+        margin: 5px 0 0 0;
+    }
+    
+    .date-display, .date-range {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .days-away, .fertility-status {
+        font-size: 14px;
+        color: #666;
+        margin: 5px 0 0 0;
+    }
+    
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ccc;
+    }
+    
+    .status-dot.period { background: #ef4444; }
+    .status-dot.fertile { background: #10b981; }
+    .status-dot.ovulation { background: #f59e0b; }
+    .status-dot.follicular { background: #3b82f6; }
+    .status-dot.luteal { background: #8b5cf6; }
+    .status-dot.pms { background: #ec4899; }
+    
+    .tracking-input-section {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .tracking-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .form-group label {
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #555;
+    }
+    
+    .form-control {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 16px;
+    }
+    
+    .cycle-calendar-section {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .calendar-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .cycle-calendar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+    
+    .calendar-day {
+        aspect-ratio: 1;
+        border: 1px solid #e5e7eb;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .calendar-day:hover {
+        background: #f9fafb;
+    }
+    
+    .calendar-day.today {
+        border: 2px solid #6d28d9;
+    }
+    
+    .calendar-day.period {
+        background: #fee2e2;
+    }
+    
+    .calendar-day.fertile {
+        background: #d1fae5;
+    }
+    
+    .calendar-day.ovulation {
+        background: #fef3c7;
+    }
+    
+    .calendar-day.pms {
+        background: #fce7f3;
+    }
+    
+    .day-number {
+        font-size: 14px;
+        font-weight: 500;
+    }
+    
+    .day-symptoms {
+        font-size: 10px;
+        margin-top: 2px;
+    }
+    
+    .calendar-legend {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+    }
+    
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 3px;
+    }
+    
+    .legend-color.period { background: #fee2e2; }
+    .legend-color.fertile { background: #d1fae5; }
+    .legend-color.ovulation { background: #fef3c7; }
+    .legend-color.pms { background: #fce7f3; }
+    
+    .symptoms-section {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .symptoms-tracking, .symptoms-history {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .symptoms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    
+    .symptom-category h4 {
+        margin-bottom: 10px;
+        color: #555;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .symptom-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    
+    .symptom-btn {
+        padding: 6px 12px;
+        background: #f3f4f6;
+        border: 1px solid #e5e7eb;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .symptom-btn:hover {
+        background: #e5e7eb;
+    }
+    
+    .symptom-btn.active {
+        background: #6d28d9;
+        color: white;
+        border-color: #6d28d9;
+    }
+    
+    #daily-notes {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        resize: vertical;
+        font-family: inherit;
+    }
+    
+    #save-notes {
+        margin-top: 10px;
+    }
+    
+    .symptoms-history-item {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .symptoms-history-item:last-child {
+        border-bottom: none;
+    }
+    
+    .history-date {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    
+    .history-symptoms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        font-size: 12px;
+    }
+    
+    .symptom-tag {
+        background: #f3f4f6;
+        padding: 2px 8px;
+        border-radius: 10px;
+    }
+    
+    .cycle-statistics {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .stat-card {
+        text-align: center;
+        padding: 20px;
+        background: #f9fafb;
+        border-radius: 10px;
+    }
+    
+    .stat-value {
+        font-size: 32px;
+        font-weight: bold;
+        color: #6d28d9;
+    }
+    
+    .stat-label {
+        font-size: 14px;
+        color: #666;
+        margin-top: 5px;
+    }
+    
+    /* Symptoms Modal */
+    .symptoms-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .symptoms-modal .modal-content {
+        background-color: white;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 500px;
+        padding: 30px;
+        position: relative;
+    }
+    
+    .modal-symptoms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+        margin: 20px 0;
+    }
+    
+    @media (max-width: 768px) {
+        .symptoms-section {
+            grid-template-columns: 1fr;
+        }
+        
+        .cycle-status-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .tracking-form {
+            grid-template-columns: 1fr;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<script>
+// Cycle Tracker Logic
+class CycleTracker {
+    constructor() {
+        this.cycles = JSON.parse(localStorage.getItem('fertilityCycles')) || [];
+        this.symptoms = JSON.parse(localStorage.getItem('fertilitySymptoms')) || {};
+        this.currentCycle = this.getCurrentCycle();
+        this.initializeEventListeners();
+        this.initializeCalendar();
+        this.updateDisplay();
+        this.loadSymptomsHistory();
+        this.updateStatistics();
+    }
+    
+    getCurrentCycle() {
+        if (this.cycles.length === 0) {
+            // Create default cycle
+            const defaultCycle = {
+                id: Date.now(),
+                startDate: new Date().toISOString().split('T')[0],
+                periodLength: 4,
+                cycleLength: 28,
+                lutealLength: 12,
+                createdAt: new Date().toISOString()
+            };
+            this.cycles.push(defaultCycle);
+            this.saveCycles();
+            return defaultCycle;
+        }
+        return this.cycles[this.cycles.length - 1];
+    }
+    
+    saveCycles() {
+        localStorage.setItem('fertilityCycles', JSON.stringify(this.cycles));
+    }
+    
+    saveSymptoms() {
+        localStorage.setItem('fertilitySymptoms', JSON.stringify(this.symptoms));
+    }
+    
+    calculateCycleDay() {
+        const startDate = new Date(this.currentCycle.startDate);
+        const today = new Date();
+        const diffTime = today - startDate;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        return diffDays + 1; // Day 1 is the first day of period
+    }
+    
+    calculateNextPeriod() {
+        const startDate = new Date(this.currentCycle.startDate);
+        const nextPeriod = new Date(startDate);
+        nextPeriod.setDate(startDate.getDate() + this.currentCycle.cycleLength);
+        return nextPeriod;
+    }
+    
+    calculateOvulation() {
+        const cycleLength = this.currentCycle.cycleLength;
+        const lutealLength = this.currentCycle.lutealLength;
+        const ovulationDay = cycleLength - lutealLength;
+        return ovulationDay;
+    }
+    
+    calculateFertileWindow() {
+        const ovulationDay = this.calculateOvulation();
+        const fertileStart = ovulationDay - 5;
+        const fertileEnd = ovulationDay + 1;
+        return { start: fertileStart, end: fertileEnd, ovulation: ovulationDay };
+    }
+    
+    getCurrentPhase() {
+        const cycleDay = this.calculateCycleDay();
+        const fertileWindow = this.calculateFertileWindow();
+        const periodLength = this.currentCycle.periodLength;
+        
+        if (cycleDay <= periodLength) {
+            return { name: 'Menstrual', dotClass: 'period' };
+        } else if (cycleDay >= fertileWindow.start && cycleDay <= fertileWindow.end) {
+            if (cycleDay === fertileWindow.ovulation) {
+                return { name: 'Ovulation', dotClass: 'ovulation' };
+            }
+            return { name: 'Fertile', dotClass: 'fertile' };
+        } else if (cycleDay < fertileWindow.start) {
+            return { name: 'Follicular', dotClass: 'follicular' };
+        } else {
+            return { name: 'Luteal', dotClass: 'luteal' };
+        }
+    }
+    
+    updateDisplay() {
+        const today = new Date();
+        document.getElementById('current-date').textContent = today.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        
+        // Update cycle day
+        const cycleDay = this.calculateCycleDay();
+        document.getElementById('cycle-day').textContent = cycleDay;
+        
+        // Update phase
+        const phase = this.getCurrentPhase();
+        document.getElementById('cycle-phase').textContent = phase.name;
+        
+        // Update today status
+        const statusIndicator = document.getElementById('today-status');
+        const statusDot = statusIndicator.querySelector('.status-dot');
+        const statusText = statusIndicator.querySelector('.status-text');
+        statusDot.className = 'status-dot ' + phase.dotClass;
+        statusText.textContent = phase.name + ' Phase';
+        
+        // Update next period
+        const nextPeriod = this.calculateNextPeriod();
+        const daysUntilNextPeriod = Math.ceil((nextPeriod - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('next-period-date').textContent = nextPeriod.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric'
+        });
+        document.getElementById('next-period-days').textContent = daysUntilNextPeriod + ' days away';
+        
+        // Update fertile window
+        const fertileWindow = this.calculateFertileWindow();
+        const startDate = new Date(this.currentCycle.startDate);
+        const fertileStart = new Date(startDate);
+        fertileStart.setDate(startDate.getDate() + fertileWindow.start - 1);
+        const fertileEnd = new Date(startDate);
+        fertileEnd.setDate(startDate.getDate() + fertileWindow.end - 1);
+        
+        document.getElementById('fertile-window').textContent = 
+            fertileStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + 
+            ' to ' + 
+            fertileEnd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        
+        // Update fertility status
+        const cycleDayInFertile = cycleDay >= fertileWindow.start && cycleDay <= fertileWindow.end;
+        document.getElementById('fertility-status').textContent = 
+            cycleDayInFertile ? 'Currently fertile' : 'Not fertile';
+    }
+    
+    initializeEventListeners() {
+        // Update cycle button
+        document.getElementById('track-cycle-btn').addEventListener('click', () => {
+            this.updateCycle();
+        });
+        
+        // Add symptoms button
+        document.getElementById('add-symptom-btn').addEventListener('click', () => {
+            this.openSymptomsModal(new Date().toISOString().split('T')[0]);
+        });
+        
+        // Save notes button
+        document.getElementById('save-notes').addEventListener('click', () => {
+            this.saveDailyNotes();
+        });
+        
+        // Symptoms buttons
+        document.querySelectorAll('.symptom-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.target.classList.toggle('active');
+                this.saveSymptomSelection();
+            });
+        });
+        
+        // Calendar navigation
+        document.getElementById('prev-month').addEventListener('click', () => {
+            this.navigateCalendar(-1);
+        });
+        
+        document.getElementById('next-month').addEventListener('click', () => {
+            this.navigateCalendar(1);
+        });
+        
+        // Form inputs
+        document.getElementById('period-start').value = this.currentCycle.startDate;
+        document.getElementById('period-length').value = this.currentCycle.periodLength;
+        document.getElementById('cycle-length').value = this.currentCycle.cycleLength;
+        document.getElementById('luteal-length').value = this.currentCycle.lutealLength;
+    }
+    
+    updateCycle() {
+        const startDate = document.getElementById('period-start').value;
+        const periodLength = parseInt(document.getElementById('period-length').value);
+        const cycleLength = parseInt(document.getElementById('cycle-length').value);
+        const lutealLength = parseInt(document.getElementById('luteal-length').value);
+        
+        this.currentCycle = {
+            ...this.currentCycle,
+            startDate,
+            periodLength,
+            cycleLength,
+            lutealLength,
+            updatedAt: new Date().toISOString()
+        };
+        
+        this.cycles[this.cycles.length - 1] = this.currentCycle;
+        this.saveCycles();
+        this.updateDisplay();
+        this.initializeCalendar();
+        this.updateStatistics();
+        
+        // Show success message
+        this.showNotification('Cycle updated successfully!', 'success');
+    }
+    
+    saveDailyNotes() {
+        const notes = document.getElementById('daily-notes').value;
+        const today = new Date().toISOString().split('T')[0];
+        
+        if (!this.symptoms[today]) {
+            this.symptoms[today] = { notes: '', symptoms: [] };
+        }
+        
+        this.symptoms[today].notes = notes;
+        this.saveSymptoms();
+        this.showNotification('Notes saved!', 'success');
+    }
+    
+    saveSymptomSelection() {
+        const today = new Date().toISOString().split('T')[0];
+        const selectedSymptoms = [];
+        
+        document.querySelectorAll('.symptom-btn.active').forEach(btn => {
+            const symptom = btn.dataset.symptom;
+            const value = btn.dataset.value || symptom;
+            selectedSymptoms.push({ symptom, value });
+        });
+        
+        if (!this.symptoms[today]) {
+            this.symptoms[today] = { notes: '', symptoms: [] };
+        }
+        
+        this.symptoms[today].symptoms = selectedSymptoms;
+        this.saveSymptoms();
+        this.loadSymptomsHistory();
+    }
+    
+    openSymptomsModal(date) {
+        const modal = document.getElementById('symptomsModal');
+        const modalDate = document.getElementById('modal-date');
+        const modalGrid = document.querySelector('.modal-symptoms-grid');
+        
+        modalDate.textContent = new Date(date).toLocaleDateString('en-US', {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+        });
+        
+        // Clear previous content
+        modalGrid.innerHTML = '';
+        
+        // Define symptom categories
+        const symptoms = [
+            { category: 'flow', options: ['light', 'medium', 'heavy', 'spotting'] },
+            { category: 'symptoms', options: ['cramps', 'headache', 'backache', 'bloating', 'tenderness', 'fatigue', 'nausea', 'dizziness'] },
+            { category: 'mood', options: ['happy', 'sad', 'anxious', 'irritable', 'energetic', 'calm', 'emotional'] },
+            { category: 'other', options: ['acne', 'cravings', 'insomnia', 'libido-high', 'libido-low'] }
+        ];
+        
+        // Populate modal with symptoms
+        symptoms.forEach(category => {
+            const categoryDiv = document.createElement('div');
+            categoryDiv.className = 'modal-symptom-category';
+            categoryDiv.innerHTML = `<h4>${category.category.charAt(0).toUpperCase() + category.category.slice(1)}</h4>`;
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'modal-symptom-options';
+            
+            category.options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'symptom-btn';
+                btn.textContent = option.charAt(0).toUpperCase() + option.slice(1);
+                btn.dataset.symptom = category.category;
+                btn.dataset.value = option;
+                
+                // Check if already selected
+                if (this.symptoms[date] && this.symptoms[date].symptoms.some(s => s.symptom === category.category && s.value === option)) {
+                    btn.classList.add('active');
+                }
+                
+                btn.addEventListener('click', () => {
+                    btn.classList.toggle('active');
+                });
+                
+                optionsDiv.appendChild(btn);
+            });
+            
+            categoryDiv.appendChild(optionsDiv);
+            modalGrid.appendChild(categoryDiv);
+        });
+        
+        // Save button functionality
+        document.getElementById('save-symptoms').onclick = () => {
+            this.saveSymptomsForDate(date);
+            modal.style.display = 'none';
+        };
+        
+        modal.style.display = 'flex';
+    }
+    
+    saveSymptomsForDate(date) {
+        const selectedSymptoms = [];
+        const modalButtons = document.querySelectorAll('#symptomsModal .symptom-btn.active');
+        
+        modalButtons.forEach(btn => {
+            selectedSymptoms.push({
+                symptom: btn.dataset.symptom,
+                value: btn.dataset.value
+            });
+        });
+        
+        if (!this.symptoms[date]) {
+            this.symptoms[date] = { notes: '', symptoms: [] };
+        }
+        
+        this.symptoms[date].symptoms = selectedSymptoms;
+        this.saveSymptoms();
+        this.loadSymptomsHistory();
+        this.initializeCalendar();
+        this.showNotification('Symptoms saved!', 'success');
+    }
+    
+    loadSymptomsHistory() {
+        const historyList = document.getElementById('symptoms-history-list');
+        const today = new Date().toISOString().split('T')[0];
+        
+        // Get last 7 days with symptoms
+        const history = [];
+        for (let i = 0; i < 7; i++) {
+            const date = new Date();
+            date.setDate(date.getDate() - i);
+            const dateStr = date.toISOString().split('T')[0];
+            
+            if (this.symptoms[dateStr] && this.symptoms[dateStr].symptoms.length > 0) {
+                history.push({
+                    date: dateStr,
+                    symptoms: this.symptoms[dateStr].symptoms,
+                    notes: this.symptoms[dateStr].notes
+                });
+            }
+        }
+        
+        if (history.length === 0) {
+            historyList.innerHTML = '<p class="no-history">No symptoms tracked yet.</p>';
+            return;
+        }
+        
+        historyList.innerHTML = history.map(item => `
+            <div class="symptoms-history-item">
+                <div class="history-date">${new Date(item.date).toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric'
+                })}</div>
+                <div class="history-symptoms">
+                    ${item.symptoms.map(s => 
+                        `<span class="symptom-tag">${s.value.charAt(0).toUpperCase() + s.value.slice(1)}</span>`
+                    ).join('')}
+                </div>
+                ${item.notes ? `<div class="history-notes">${item.notes}</div>` : ''}
+            </div>
+        `).join('');
+    }
+    
+    initializeCalendar() {
+        const today = new Date();
+        const currentMonth = today.getMonth();
+        const currentYear = today.getFullYear();
+        
+        this.renderCalendar(currentMonth, currentYear);
+    }
+    
+    renderCalendar(month, year) {
+        const calendar = document.getElementById('cycle-calendar');
+        const monthYear = document.getElementById('current-month-year');
+        
+        // Set month/year display
+        monthYear.textContent = new Date(year, month).toLocaleDateString('en-US', {
+            month: 'long',
+            year: 'numeric'
+        });
+        
+        // Clear calendar
+        calendar.innerHTML = '';
+        
+        // Add day headers
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        days.forEach(day => {
+            const dayHeader = document.createElement('div');
+            dayHeader.className = 'calendar-day-header';
+            dayHeader.textContent = day;
+            calendar.appendChild(dayHeader);
+        });
+        
+        // Get first day of month
+        const firstDay = new Date(year, month, 1);
+        const startingDay = firstDay.getDay();
+        
+        // Get last day of month
+        const lastDay = new Date(year, month + 1, 0);
+        const totalDays = lastDay.getDate();
+        
+        // Add empty cells for days before first day of month
+        for (let i = 0; i < startingDay; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.className = 'calendar-day empty';
+            calendar.appendChild(emptyCell);
+        }
+        
+        // Add days of month
+        for (let day = 1; day <= totalDays; day++) {
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day';
+            dayElement.dataset.date = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            
+            // Check if today
+            const currentDate = new Date(year, month, day);
+            const today = new Date();
+            if (currentDate.toDateString() === today.toDateString()) {
+                dayElement.classList.add('today');
+            }
+            
+            // Add day number
+            const dayNumber = document.createElement('div');
+            dayNumber.className = 'day-number';
+            dayNumber.textContent = day;
+            dayElement.appendChild(dayNumber);
+            
+            // Add cycle information
+            this.addCycleInfoToDay(dayElement, currentDate);
+            
+            // Add click event
+            dayElement.addEventListener('click', () => {
+                this.openSymptomsModal(dayElement.dataset.date);
+            });
+            
+            calendar.appendChild(dayElement);
+        }
+    }
+    
+    addCycleInfoToDay(dayElement, date) {
+        const dateStr = date.toISOString().split('T')[0];
+        const cycleStart = new Date(this.currentCycle.startDate);
+        const dayDiff = Math.floor((date - cycleStart) / (1000 * 60 * 60 * 24));
+        const cycleDay = dayDiff + 1;
+        
+        if (cycleDay >= 1 && cycleDay <= this.currentCycle.cycleLength) {
+            const periodLength = this.currentCycle.periodLength;
+            const fertileWindow = this.calculateFertileWindow();
+            
+            // Check period
+            if (cycleDay <= periodLength) {
+                dayElement.classList.add('period');
+            }
+            
+            // Check fertile window
+            if (cycleDay >= fertileWindow.start && cycleDay <= fertileWindow.end) {
+                dayElement.classList.add('fertile');
+                if (cycleDay === fertileWindow.ovulation) {
+                    dayElement.classList.add('ovulation');
+                }
+            }
+            
+            // Check PMS (last 5-7 days of luteal phase)
+            const lutealStart = fertileWindow.ovulation + 1;
+            const pmsStart = this.currentCycle.cycleLength - 7;
+            if (cycleDay >= pmsStart && cycleDay <= this.currentCycle.cycleLength) {
+                dayElement.classList.add('pms');
+            }
+        }
+        
+        // Add symptoms indicators
+        if (this.symptoms[dateStr] && this.symptoms[dateStr].symptoms.length > 0) {
+            const symptomsDiv = document.createElement('div');
+            symptomsDiv.className = 'day-symptoms';
+            
+            // Count symptoms by category
+            const flowSymptoms = this.symptoms[dateStr].symptoms.filter(s => s.symptom === 'flow');
+            const otherSymptoms = this.symptoms[dateStr].symptoms.filter(s => s.symptom !== 'flow');
+            
+            if (flowSymptoms.length > 0) {
+                symptomsDiv.textContent = '💧';
+            } else if (otherSymptoms.length > 0) {
+                symptomsDiv.textContent = '📝';
+            }
+            
+            dayElement.appendChild(symptomsDiv);
+        }
+    }
+    
+    navigateCalendar(direction) {
+        const currentText = document.getElementById('current-month-year').textContent;
+        const currentDate = new Date(currentText + ' 1');
+        currentDate.setMonth(currentDate.getMonth() + direction);
+        
+        this.renderCalendar(currentDate.getMonth(), currentDate.getFullYear());
+    }
+    
+    updateStatistics() {
+        if (this.cycles.length === 0) return;
+        
+        // Calculate average cycle length
+        const totalCycles = this.cycles.length;
+        const avgCycleLength = Math.round(this.cycles.reduce((sum, cycle) => sum + cycle.cycleLength, 0) / totalCycles);
+        document.getElementById('avg-cycle-length').textContent = avgCycleLength + ' days';
+        
+        // Calculate average period length
+        const avgPeriodLength = Math.round(this.cycles.reduce((sum, cycle) => sum + cycle.periodLength, 0) / totalCycles);
+        document.getElementById('avg-period-length').textContent = avgPeriodLength + ' days';
+        
+        // Calculate regularity (simplified)
+        const regularity = Math.min(100, Math.round((totalCycles / 3) * 100));
+        document.getElementById('regularity-score').textContent = regularity + '%';
+        
+        // Tracked cycles
+        document.getElementById('cycles-tracked').textContent = totalCycles;
+    }
+    
+    showNotification(message, type) {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            color: white;
+            border-radius: 5px;
+            z-index: 1001;
+            animation: slideIn 0.3s ease;
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Remove after 3 seconds
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 300);
+        }, 3000);
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', () => {
+    const cycleTracker = new CycleTracker();
+    
+    // Close modal functionality
+    document.querySelector('.close-modal').addEventListener('click', () => {
+        document.getElementById('symptomsModal').style.display = 'none';
+    });
+    
+    window.addEventListener('click', (event) => {
+        const modal = document.getElementById('symptomsModal');
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+});
+
+// Add CSS animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+    
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+    
+    .calendar-day-header {
+        text-align: center;
+        font-weight: 600;
+        color: #666;
+        padding: 10px 0;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .no-history {
+        text-align: center;
+        color: #999;
+        padding: 20px;
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

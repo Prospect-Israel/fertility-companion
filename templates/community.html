@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <h2>Community Forum</h2>
+            <p>Connect, share experiences, and support each other</p>
+        </div>
+        
+        <!-- Create Discussion Button (Mobile/Desktop) -->
+        <button id="createDiscussionBtn" class="btn" style="width: 100%; margin-bottom: 1.5rem;">
+            <i class="fas fa-plus"></i> Start New Discussion
+        </button>
+        
+        <div class="community-layout">
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Filter/Sort Bar -->
+                <div class="filter-bar">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="all">All Categories</option>
+                        <option value="Tracking">Tracking</option>
+                        <option value="Health Conditions">Health Conditions</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Emotional Support">Emotional Support</option>
+                        <option value="Medical Advice">Medical Advice</option>
+                    </select>
+                    
+                    <select id="sortBy" class="filter-select">
+                        <option value="newest">Newest First</option>
+                        <option value="most_commented">Most Comments</option>
+                        <option value="most_liked">Most Liked</option>
+                    </select>
+                </div>
+                
+                <!-- Discussions List -->
+                <div class="discussions-list" id="discussionsList">
+                    {% for discussion in discussions %}
+                    <div class="discussion-card" data-category="{{ discussion.category }}">
+                        <div class="discussion-card-header">
+                            <div class="discussion-author">
+                                <i class="fas fa-user-circle"></i>
+                                <div>
+                                    <strong>{{ discussion.author }}</strong>
+                                    <span class="discussion-date">{{ discussion.created_at[:10] }}</span>
+                                </div>
+                            </div>
+                            <span class="discussion-category">{{ discussion.category }}</span>
+                        </div>
+                        
+                        <h3>
+                            <a href="{{ url_for('discussion_detail', discussion_id=discussion.id) }}" 
+                               class="discussion-title">
+                                {{ discussion.title }}
+                            </a>
+                        </h3>
+                        
+                        <p class="discussion-preview">{{ discussion.content[:150] }}{% if discussion.content|length > 150 %}...{% endif %}</p>
+                        
+                        <div class="discussion-stats">
+                            <span class="stat-item">
+                                <i class="fas fa-heart"></i> {{ discussion.likes }}
+                            </span>
+                            <span class="stat-item">
+                                <i class="fas fa-comment"></i> {{ discussion.comments_count }}
+                            </span>
+                            <span class="stat-item">
+                                <i class="fas fa-eye"></i> {{ discussion.views }}
+                            </span>
+                            <a href="{{ url_for('discussion_detail', discussion_id=discussion.id) }}" 
+                               class="read-more">Read More →</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                {% if not discussions %}
+                <div class="empty-state">
+                    <i class="fas fa-comments" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                    <h3>No discussions yet</h3>
+                    <p>Be the first to start a conversation!</p>
+                    <button id="createFirstDiscussionBtn" class="btn">
+                        <i class="fas fa-plus"></i> Create First Discussion
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Community Guidelines -->
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-heart"></i> Community Guidelines</h3>
+                    <ul class="guidelines-list">
+                        <li><i class="fas fa-comment-medical"></i> Be supportive and empathetic</li>
+                        <li><i class="fas fa-shield-alt"></i> Respect privacy - no personal details</li>
+                        <li><i class="fas fa-stethoscope"></i> Share experiences, not medical advice</li>
+                        <li><i class="fas fa-handshake"></i> Be kind to everyone</li>
+                        <li><i class="fas fa-flag"></i> Report inappropriate content</li>
+                    </ul>
+                </div>
+                
+                <!-- Quick Stats -->
+                <!-- Community Stats -->
+<div class="sidebar-card stats-card">
+    <h3><i class="fas fa-chart-line"></i> Community Stats</h3>
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-number">{{ discussions|length }}</div>
+            <div class="stat-label">Discussions</div>
+        </div>
+        <div class="stat-box">
+            {% set total_comments = discussions|sum(attribute='comments_count') %}
+            <div class="stat-number">{{ total_comments }}</div>
+            <div class="stat-label">Comments</div>
+        </div>
+        <div class="stat-box">
+            {% set total_likes = discussions|sum(attribute='likes') %}
+            <div class="stat-number">{{ total_likes }}</div>
+            <div class="stat-label">Likes</div>
+        </div>
+        <div class="stat-box">
+            {% set total_views = discussions|sum(attribute='views') %}
+            <div class="stat-number">{{ total_views }}</div>
+            <div class="stat-label">Views</div>
+        </div>
+        <div class="stat-box">
+            {% set active_users = discussions|map(attribute='author')|unique|list|length %}
+            <div class="stat-number">{{ active_users }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-box">
+            {% set avg_comments = (total_comments / discussions|length)|round(1) if discussions|length > 0 else 0 %}
+            <div class="stat-number">{{ avg_comments }}</div>
+            <div class="stat-label">Avg. Comments</div>
+        </div>
+    </div>
+</div>
+                
+                <!-- Popular Categories -->
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-tags"></i> Popular Categories</h3>
+                    <div class="categories-list">
+                        <span class="category-tag active">All</span>
+                        <span class="category-tag">Tracking</span>
+                        <span class="category-tag">Emotional Support</span>
+                        <span class="category-tag">Health Conditions</span>
+                        <span class="category-tag">Success Stories</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Discussion Modal -->
+<!-- Create Discussion Modal -->
+<div id="createDiscussionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-plus-circle"></i> Start a New Discussion</h3>
+            <button class="modal-close">&times;</button>
+        </div>
+        
+        <div class="modal-body">
+            <form id="newDiscussionForm">
+                <div class="form-group">
+                    <label class="form-label">Discussion Title</label>
+                    <input type="text" id="discussionTitle" class="form-input" 
+                           placeholder="What would you like to discuss?" 
+                           maxlength="100"
+                           required>
+                    <div class="char-counter" id="titleCounter">0/100</div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="discussionCategory" class="form-input">
+                        <option value="General">💬 General Discussion</option>
+                        <option value="Tracking">📊 Cycle Tracking</option>
+                        <option value="Health Conditions">🏥 Health Conditions</option>
+                        <option value="Emotional Support">🤗 Emotional Support</option>
+                        <option value="Success Stories">🎉 Success Stories</option>
+                        <option value="Medical Advice">🩺 Medical Questions</option>
+                        <option value="Technology">📱 Apps & Technology</option>
+                        <option value="Nutrition">🥗 Nutrition & Lifestyle</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Your Message</label>
+                    <textarea id="discussionContent" class="form-input" rows="6" 
+                              placeholder="Share your thoughts, questions, or experiences... Be kind and respectful! ✨"
+                              maxlength="2000"
+                              required></textarea>
+                    <div class="char-counter" id="contentCounter">0/2000</div>
+                </div>
+                
+                <div class="discussion-preview-box" id="previewBox">
+                    <h4><i class="fas fa-eye"></i> Preview</h4>
+                    <div id="previewContent"></div>
+                </div>
+            </form>
+        </div>
+        
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+            <button type="button" id="previewBtn" class="btn btn-secondary">
+                <i class="fas fa-eye"></i> Preview
+            </button>
+            <button type="submit" form="newDiscussionForm" class="btn">
+                <i class="fas fa-paper-plane"></i> Post Discussion
+            </button>
+        </div>
+    </div>
+</div>
+<script>
+// Modal functionality
+const modal = document.getElementById('createDiscussionModal');
+const openModalBtns = document.querySelectorAll('#createDiscussionBtn, #createFirstDiscussionBtn');
+const closeModalBtns = document.querySelectorAll('.modal-close');
+
+openModalBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        modal.style.display = 'block';
+    });
+});
+
+closeModalBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+});
+
+// Close modal when clicking outside
+window.addEventListener('click', (e) => {
+    if (e.target === modal) {
+        modal.style.display = 'none';
+    }
+});
+
+// Handle new discussion form submission
+document.getElementById('newDiscussionForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const title = document.getElementById('discussionTitle').value;
+    const category = document.getElementById('discussionCategory').value;
+    const content = document.getElementById('discussionContent').value;
+    
+    try {
+        const response = await fetch('/create-discussion', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content,
+                category: category
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            // Reload page to show new discussion
+            window.location.href = `/discussion/${data.discussion_id}`;
+        } else {
+            alert('Error creating discussion: ' + (data.error || 'Unknown error'));
+        }
+    } catch (error) {
+        console.error('Error creating discussion:', error);
+        alert('Error creating discussion. Please try again.');
+    }
+});
+
+// Filter discussions
+document.getElementById('categoryFilter').addEventListener('change', function() {
+    const category = this.value;
+    const discussionCards = document.querySelectorAll('.discussion-card');
+    
+    discussionCards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+// Sort discussions
+document.getElementById('sortBy').addEventListener('change', function() {
+    const sortBy = this.value;
+    const discussionsList = document.getElementById('discussionsList');
+    const discussionCards = Array.from(document.querySelectorAll('.discussion-card'));
+    
+    discussionCards.sort((a, b) => {
+        if (sortBy === 'newest') {
+            // For demo, we'll just reverse the order
+            return 0;
+        } else if (sortBy === 'most_commented') {
+            const aComments = parseInt(a.querySelector('.fa-comment').parentNode.textContent.trim());
+            const bComments = parseInt(b.querySelector('.fa-comment').parentNode.textContent.trim());
+            return bComments - aComments;
+        } else if (sortBy === 'most_liked') {
+            const aLikes = parseInt(a.querySelector('.fa-heart').parentNode.textContent.trim());
+            const bLikes = parseInt(b.querySelector('.fa-heart').parentNode.textContent.trim());
+            return bLikes - aLikes;
+        }
+        return 0;
+    });
+    
+    // Reorder in DOM
+    discussionCards.forEach(card => {
+        discussionsList.appendChild(card);
+    });
+});
+
+// Mobile sidebar toggle
+function toggleMobileSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('mobile-visible');
+}
+
+// Initialize category tags
+document.querySelectorAll('.category-tag').forEach(tag => {
+    tag.addEventListener('click', function() {
+        document.querySelectorAll('.category-tag').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Filter by category
+        const category = this.textContent.trim();
+        document.getElementById('categoryFilter').value = category === 'All' ? 'all' : category;
+        document.getElementById('categoryFilter').dispatchEvent(new Event('change'));
+    });
+});
+
+
+
+// Enhanced form character counters
+const titleInput = document.getElementById('discussionTitle');
+const contentInput = document.getElementById('discussionContent');
+const titleCounter = document.getElementById('titleCounter');
+const contentCounter = document.getElementById('contentCounter');
+const previewBtn = document.getElementById('previewBtn');
+const previewBox = document.getElementById('previewBox');
+const previewContent = document.getElementById('previewContent');
+
+// Update character counters
+function updateCharCounter(input, counter, max) {
+    const length = input.value.length;
+    counter.textContent = `${length}/${max}`;
+    
+    // Add warning/error classes
+    counter.classList.remove('warning', 'error');
+    if (length > max * 0.9) {
+        counter.classList.add('warning');
+    }
+    if (length > max) {
+        counter.classList.add('error');
+    }
+}
+
+titleInput.addEventListener('input', () => {
+    updateCharCounter(titleInput, titleCounter, 100);
+});
+
+contentInput.addEventListener('input', () => {
+    updateCharCounter(contentInput, contentCounter, 2000);
+});
+
+// Preview functionality
+previewBtn.addEventListener('click', () => {
+    const title = titleInput.value || 'No title yet';
+    const content = contentInput.value || 'No content yet';
+    const category = document.getElementById('discussionCategory').value;
+    
+    const previewHTML = `
+        <div class="discussion-preview">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-user-circle" style="font-size: 1.5rem; color: #666;"></i>
+                    <div>
+                        <strong>You</strong>
+                        <div style="font-size: 0.85rem; color: #888;">Just now</div>
+                    </div>
+                </div>
+                <span class="discussion-category">${category}</span>
+            </div>
+            <h4 style="margin: 0 0 0.5rem 0; color: #333;">${title}</h4>
+            <p style="margin: 0; color: #666; line-height: 1.5;">${content}</p>
+        </div>
+    `;
+    
+    previewContent.innerHTML = previewHTML;
+    previewBox.style.display = 'block';
+    
+    // Scroll to preview
+    previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+// Initialize counters
+updateCharCounter(titleInput, titleCounter, 100);
+updateCharCounter(contentInput, contentCounter, 2000);
+
+// Form validation before submission
+document.getElementById('newDiscussionForm').addEventListener('submit', function(e) {
+    if (!titleInput.value.trim()) {
+        e.preventDefault();
+        alert('Please enter a title for your discussion');
+        titleInput.focus();
+        return;
+    }
+    
+    if (!contentInput.value.trim()) {
+        e.preventDefault();
+        alert('Please enter content for your discussion');
+        contentInput.focus();
+        return;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...';
+    submitBtn.disabled = true;
+    
+    // Re-enable button after 5 seconds if something goes wrong
+    setTimeout(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 5000);
+});
+
+// Add emoji picker functionality
+function insertEmoji(emoji) {
+    const textarea = contentInput;
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const text = textarea.value;
+    const before = text.substring(0, start);
+    const after = text.substring(end);
+    
+    textarea.value = before + emoji + after;
+    textarea.selectionStart = textarea.selectionEnd = start + emoji.length;
+    textarea.focus();
+    
+    // Trigger input event for character counter
+    textarea.dispatchEvent(new Event('input'));
+}
+
+// Create emoji toolbar
+const emojiToolbar = document.createElement('div');
+emojiToolbar.className = 'emoji-toolbar';
+emojiToolbar.innerHTML = `
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem;">
+        <button type="button" onclick="insertEmoji('😊')" class="emoji-btn">😊</button>
+        <button type="button" onclick="insertEmoji('❤️')" class="emoji-btn">❤️</button>
+        <button type="button" onclick="insertEmoji('🤗')" class="emoji-btn">🤗</button>
+        <button type="button" onclick="insertEmoji('🎉')" class="emoji-btn">🎉</button>
+        <button type="button" onclick="insertEmoji('👍')" class="emoji-btn">👍</button>
+        <button type="button" onclick="insertEmoji('💭')" class="emoji-btn">💭</button>
+        <button type="button" onclick="insertEmoji('✨')" class="emoji-btn">✨</button>
+        <button type="button" onclick="insertEmoji('🌸')" class="emoji-btn">🌸</button>
+    </div>
+`;
+
+// Insert emoji toolbar after the content textarea
+contentInput.parentNode.appendChild(emojiToolbar);
+
+// Add emoji button styles
+const emojiStyle = document.createElement('style');
+emojiStyle.textContent = `
+    .emoji-toolbar {
+        margin-top: 0.5rem;
+    }
+    
+    .emoji-btn {
+        background: #f3e5f5;
+        border: 2px solid #e1bee7;
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: all 0.2s;
+    }
+    
+    .emoji-btn:hover {
+        background: #e1bee7;
+        transform: scale(1.1);
+    }
+`;
+document.head.appendChild(emojiStyle);
+</script>
+{% endblock %}

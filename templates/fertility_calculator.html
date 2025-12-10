@@ -1,0 +1,589 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <h2>Fertility Calculator</h2>
+            <p>Calculate your fertile window, ovulation day, and next period date</p>
+        </div>
+        
+        <div style="display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <!-- Calculator Form -->
+            <div class="card">
+                <h3><i class="fas fa-calculator"></i> Calculate Fertility Window</h3>
+                <form id="fertility-calculator-form">
+                    <div class="form-group">
+                        <label class="form-label">First Day of Last Period</label>
+                        <input type="date" id="last-period" class="form-input" required 
+                               max="{{ current_date }}">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Average Cycle Length</label>
+                        <div class="cycle-length-input">
+                            <input type="range" id="cycle-length-slider" min="21" max="35" value="28" 
+                                   class="form-slider">
+                            <div class="slider-value">
+                                <span id="cycle-length-value">28</span> days
+                            </div>
+                        </div>
+                        <div class="cycle-length-options">
+                            <button type="button" class="cycle-option" data-days="21">21</button>
+                            <button type="button" class="cycle-option" data-days="24">24</button>
+                            <button type="button" class="cycle-option" data-days="28" class="active">28</button>
+                            <button type="button" class="cycle-option" data-days="32">32</button>
+                            <button type="button" class="cycle-option" data-days="35">35</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Period Length (Days)</label>
+                        <select id="period-length" class="form-input">
+                            <option value="3">3 days</option>
+                            <option value="4">4 days</option>
+                            <option value="5" selected>5 days</option>
+                            <option value="6">6 days</option>
+                            <option value="7">7 days</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;">
+                        <i class="fas fa-calculator"></i> Calculate Fertility Window
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Results Section -->
+            <div class="card">
+                <h3><i class="fas fa-calendar-alt"></i> Calculation Results</h3>
+                <div id="results-container" style="display: none;">
+                    <div class="results-header">
+                        <h4>Your Fertility Window</h4>
+                        <div class="fertility-status" id="fertility-status"></div>
+                    </div>
+                    
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <div class="result-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="result-content">
+                                <div class="result-label">Next Period</div>
+                                <div class="result-value" id="next-period"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-icon">
+                                <i class="fas fa-egg"></i>
+                            </div>
+                            <div class="result-content">
+                                <div class="result-label">Ovulation Day</div>
+                                <div class="result-value" id="ovulation-day"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-icon">
+                                <i class="fas fa-baby"></i>
+                            </div>
+                            <div class="result-content">
+                                <div class="result-label">Fertile Window</div>
+                                <div class="result-value" id="fertile-window"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="result-card">
+                            <div class="result-icon">
+                                <i class="fas fa-venus"></i>
+                            </div>
+                            <div class="result-content">
+                                <div class="result-label">Current Cycle Day</div>
+                                <div class="result-value" id="current-cycle-day"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="cycle-visualization">
+                        <h5>Cycle Timeline</h5>
+                        <div class="timeline">
+                            <div class="timeline-period">
+                                <span>Period</span>
+                            </div>
+                            <div class="timeline-follicular">
+                                <span>Follicular</span>
+                            </div>
+                            <div class="timeline-fertile">
+                                <span>Fertile</span>
+                            </div>
+                            <div class="timeline-ovulation">
+                                <span>Ovulation</span>
+                            </div>
+                            <div class="timeline-luteal">
+                                <span>Luteal</span>
+                            </div>
+                        </div>
+                        <div class="timeline-marker" id="today-marker">
+                            <span>Today</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="no-results" style="text-align: center; padding: 2rem;">
+                    <i class="fas fa-calculator" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+                    <p>Enter your cycle information to calculate your fertility window</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Information Section -->
+        <div class="card" style="margin-top: 2rem;">
+            <h3><i class="fas fa-info-circle"></i> Understanding Your Fertility Cycle</h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <div class="info-icon" style="background: #e3f2fd;">
+                        <i class="fas fa-egg" style="color: #1976d2;"></i>
+                    </div>
+                    <h4>Ovulation</h4>
+                    <p>Typically occurs 14 days before your next period. This is when an egg is released from the ovary.</p>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon" style="background: #f3e5f5;">
+                        <i class="fas fa-calendar-day" style="color: #7b1fa2;"></i>
+                    </div>
+                    <h4>Fertile Window</h4>
+                    <p>The 5-6 days leading up to and including ovulation. This is when conception is most likely.</p>
+                </div>
+                
+                <div class="info-card">
+                    <div class="info-icon" style="background: #e8f5e9;">
+                        <i class="fas fa-exclamation-triangle" style="color: #388e3c;"></i>
+                    </div>
+                    <h4>Important Note</h4>
+                    <p>This calculator provides estimates only. For accurate tracking, combine with BBT and cervical mucus observations.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Set today's date as max for last period
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('last-period').max = today;
+
+// Set default date (28 days ago for a typical cycle)
+const defaultDate = new Date();
+defaultDate.setDate(defaultDate.getDate() - 28);
+document.getElementById('last-period').valueAsDate = defaultDate;
+
+// Update slider value display
+const cycleLengthSlider = document.getElementById('cycle-length-slider');
+const cycleLengthValue = document.getElementById('cycle-length-value');
+
+cycleLengthSlider.addEventListener('input', function() {
+    cycleLengthValue.textContent = this.value;
+    // Update active button
+    document.querySelectorAll('.cycle-option').forEach(btn => {
+        btn.classList.remove('active');
+        if (parseInt(btn.dataset.days) === parseInt(this.value)) {
+            btn.classList.add('active');
+        }
+    });
+});
+
+// Cycle length option buttons
+document.querySelectorAll('.cycle-option').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const days = parseInt(this.dataset.days);
+        cycleLengthSlider.value = days;
+        cycleLengthValue.textContent = days;
+        
+        // Update active state
+        document.querySelectorAll('.cycle-option').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+// Calculate fertility window
+document.getElementById('fertility-calculator-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const lastPeriod = new Date(document.getElementById('last-period').value);
+    const cycleLength = parseInt(cycleLengthSlider.value);
+    const periodLength = parseInt(document.getElementById('period-length').value);
+    
+    // Validate input
+    if (lastPeriod > new Date()) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Invalid Date',
+            text: 'Last period date cannot be in the future.',
+            confirmButtonColor: '#9c27b0'
+        });
+        return;
+    }
+    
+    // Calculate dates
+    const nextPeriod = new Date(lastPeriod);
+    nextPeriod.setDate(nextPeriod.getDate() + cycleLength);
+    
+    const ovulationDay = new Date(nextPeriod);
+    ovulationDay.setDate(ovulationDay.getDate() - 14);
+    
+    const fertileStart = new Date(ovulationDay);
+    fertileStart.setDate(fertileStart.getDate() - 5);
+    
+    const fertileEnd = new Date(ovulationDay);
+    fertileEnd.setDate(fertileEnd.getDate() + 1);
+    
+    // Calculate current cycle day
+    const today = new Date();
+    const currentCycleDay = Math.floor((today - lastPeriod) / (1000 * 60 * 60 * 24)) + 1;
+    
+    // Format dates
+    const formatDate = (date) => {
+        return date.toLocaleDateString('en-US', { 
+            weekday: 'short', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+    };
+    
+    // Determine fertility status
+    let fertilityStatus = 'Low';
+    let statusColor = '#4CAF50';
+    let statusIcon = '😊';
+    
+    if (today >= fertileStart && today <= fertileEnd) {
+        fertilityStatus = 'High';
+        statusColor = '#f44336';
+        statusIcon = '🎯';
+    } else if (today >= ovulationDay && today <= ovulationDay) {
+        fertilityStatus = 'Peak';
+        statusColor = '#9c27b0';
+        statusIcon = '🥚';
+    }
+    
+    // Update results display
+    document.getElementById('next-period').textContent = formatDate(nextPeriod);
+    document.getElementById('ovulation-day').textContent = formatDate(ovulationDay);
+    document.getElementById('fertile-window').textContent = `${formatDate(fertileStart)} - ${formatDate(fertileEnd)}`;
+    document.getElementById('current-cycle-day').textContent = `Day ${currentCycleDay}`;
+    
+    // Update fertility status
+    const statusElement = document.getElementById('fertility-status');
+    statusElement.innerHTML = `
+        <span style="background: ${statusColor}; color: white; padding: 4px 12px; border-radius: 20px; font-weight: 500;">
+            ${statusIcon} ${fertilityStatus} Fertility
+        </span>
+    `;
+    
+    // Update timeline marker
+    const cycleProgress = (currentCycleDay / cycleLength) * 100;
+    const timelineMarker = document.getElementById('today-marker');
+    timelineMarker.style.left = `${Math.min(Math.max(cycleProgress, 0), 100)}%`;
+    
+    // Show results
+    document.getElementById('results-container').style.display = 'block';
+    document.getElementById('no-results').style.display = 'none';
+    
+    // Show success message
+    Swal.fire({
+        title: 'Calculation Complete!',
+        html: `
+            <div style="text-align: center;">
+                <i class="fas fa-check-circle" style="font-size: 3rem; color: #4CAF50; margin-bottom: 1rem;"></i>
+                <p>Your fertility window has been calculated.</p>
+                <div style="background: #f3e5f5; padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                    <p style="margin: 0.5rem 0;"><strong>Current Status:</strong> ${fertilityStatus} Fertility</p>
+                    <p style="margin: 0.5rem 0;"><strong>Cycle Day:</strong> ${currentCycleDay}</p>
+                </div>
+            </div>
+        `,
+        icon: 'success',
+        confirmButtonText: 'View Results',
+        confirmButtonColor: '#9c27b0',
+        timer: 2000,
+        showConfirmButton: false
+    });
+});
+
+// Add CSS for calculator styles
+const calculatorStyle = document.createElement('style');
+calculatorStyle.textContent = `
+    .cycle-length-input {
+        margin-bottom: 1rem;
+    }
+    
+    .form-slider {
+        width: 100%;
+        height: 8px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: #e0e0e0;
+        border-radius: 4px;
+        outline: none;
+        margin: 1rem 0;
+    }
+    
+    .form-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #9c27b0;
+        cursor: pointer;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    .form-slider::-moz-range-thumb {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #9c27b0;
+        cursor: pointer;
+        border: 3px solid white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    
+    .slider-value {
+        text-align: center;
+        font-weight: 600;
+        color: #9c27b0;
+        font-size: 1.2rem;
+        margin-top: 0.5rem;
+    }
+    
+    .cycle-length-options {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    
+    .cycle-option {
+        flex: 1;
+        padding: 8px;
+        text-align: center;
+        background: #f5f5f5;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+    
+    .cycle-option:hover {
+        background: #e0e0e0;
+    }
+    
+    .cycle-option.active {
+        background: #9c27b0;
+        color: white;
+        border-color: #7b1fa2;
+    }
+    
+    .results-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f3e5f5;
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .result-card {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: transform 0.2s;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .result-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: #f3e5f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: #9c27b0;
+    }
+    
+    .result-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.25rem;
+    }
+    
+    .result-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .cycle-visualization {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        border: 2px solid #f3e5f5;
+        margin-top: 1.5rem;
+        position: relative;
+    }
+    
+    .timeline {
+        display: flex;
+        height: 40px;
+        border-radius: 20px;
+        overflow: hidden;
+        margin: 1.5rem 0;
+        position: relative;
+    }
+    
+    .timeline > div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .timeline-period {
+        background: #f44336;
+        width: 15%;
+    }
+    
+    .timeline-follicular {
+        background: #2196f3;
+        width: 20%;
+    }
+    
+    .timeline-fertile {
+        background: #ff9800;
+        width: 25%;
+    }
+    
+    .timeline-ovulation {
+        background: #9c27b0;
+        width: 5%;
+    }
+    
+    .timeline-luteal {
+        background: #4caf50;
+        width: 35%;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        top: 80px;
+        transform: translateX(-50%);
+        text-align: center;
+        z-index: 2;
+    }
+    
+    .timeline-marker::before {
+        content: '';
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 20px;
+        background: #333;
+    }
+    
+    .timeline-marker span {
+        background: #333;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+    }
+    
+    .info-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        border: 1px solid #e0e0e0;
+        transition: transform 0.2s;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    @media (max-width: 768px) {
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .timeline > div span {
+            display: none;
+        }
+        
+        .timeline-marker {
+            top: 70px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .cycle-length-options {
+            flex-wrap: wrap;
+        }
+        
+        .cycle-option {
+            flex: 0 0 calc(50% - 0.5rem);
+        }
+    }
+`;
+document.head.appendChild(calculatorStyle);
+</script>
+{% endblock %}

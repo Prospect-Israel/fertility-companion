@@ -1,0 +1,157 @@
+{
+  "user_info": {
+    "name": "",
+    "age": null,
+    "height_cm": null,
+    "weight_kg": null,
+    "medical_conditions": [],
+    "contraception_history": [],
+    "pregnancy_history": [],
+    "cycle_length": 28,
+    "period_length": 5
+  },
+  "cycles": [
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:19:00.082701"
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:19:21.050971",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:19:26.588026",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-18",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:20:16.382471",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "heavy",
+      "logged_date": "2025-12-02T19:21:12.808711",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:21:40.530565",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-12-02",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:43:05.419897",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-11-27",
+      "period_end": "2025-11-30",
+      "symptoms": [
+        "fatigue"
+      ],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:59:08.780366",
+      "cycle_length": -5
+    },
+    {
+      "period_start": "2025-11-27",
+      "period_end": "2025-11-30",
+      "symptoms": [
+        "cramps",
+        "headache",
+        "mood_swings",
+        "fatigue",
+        "back_pain"
+      ],
+      "flow_level": "medium",
+      "logged_date": "2025-12-02T19:59:52.555408",
+      "cycle_length": 0
+    },
+    {
+      "period_start": "2025-11-29",
+      "period_end": "2025-12-02",
+      "symptoms": [],
+      "flow_level": "medium",
+      "logged_date": "2025-12-04T10:48:31.680361",
+      "cycle_length": 2
+    },
+    {
+      "period_start": "2025-12-01",
+      "period_end": "2025-12-03",
+      "symptoms": [
+        "cramps",
+        "headache",
+        "bloating",
+        "mood_swings",
+        "fatigue",
+        "back_pain"
+      ],
+      "flow_level": "medium",
+      "logged_date": "2025-12-04T10:58:06.396053",
+      "cycle_length": 2
+    },
+    {
+      "period_start": "2025-11-29",
+      "period_end": "2025-12-02",
+      "symptoms": [
+        "cramps",
+        "bloating",
+        "fatigue"
+      ],
+      "flow_level": "medium",
+      "logged_date": "2025-12-04T10:58:55.557548",
+      "cycle_length": -2
+    },
+    {
+      "period_start": "2025-09-29",
+      "period_end": "2025-10-02",
+      "symptoms": [
+        "headache",
+        "mood_swings",
+        "fatigue"
+      ],
+      "flow_level": "very_heavy",
+      "logged_date": "2025-12-04T11:04:35.423032",
+      "cycle_length": -61
+    },
+    {
+      "period_start": "2025-11-29",
+      "period_end": "2025-12-02",
+      "symptoms": [
+        "fatigue"
+      ],
+      "flow_level": "medium",
+      "logged_date": "2025-12-04T11:04:48.212547",
+      "cycle_length": 61
+    }
+  ],
+  "symptoms_log": [],
+  "bbt_data": [],
+  "ovulation_tests": [],
+  "medications": [],
+  "appointments": [],
+  "notes": []
+}

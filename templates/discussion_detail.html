@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="card">
+        <a href="{{ url_for('community') }}" class="btn btn-small" style="margin-bottom: 1rem;">
+            <i class="fas fa-arrow-left"></i> Back to Community
+        </a>
+        
+        <!-- Discussion Header -->
+        <div class="discussion-header">
+            <div class="discussion-author">
+                <i class="fas fa-user-circle"></i>
+                <div>
+                    <strong>{{ discussion.author }}</strong>
+                    <span class="discussion-date">{{ discussion.created_at[:10] }}</span>
+                </div>
+            </div>
+            <span class="discussion-category">{{ discussion.category }}</span>
+        </div>
+        
+        <h2>{{ discussion.title }}</h2>
+        <p>{{ discussion.content }}</p>
+        
+        <!-- Reaction Bar -->
+        <div class="reaction-bar">
+            <button class="reaction-btn like-btn" data-discussion-id="{{ discussion.id }}">
+                <i class="fas fa-heart"></i> Like <span class="reaction-count">{{ discussion.likes }}</span>
+            </button>
+            <button class="reaction-btn" data-reaction="support" data-discussion-id="{{ discussion.id }}">
+                <i class="fas fa-hands-helping"></i> Support <span class="reaction-count">{{ discussion.get('support', 0) }}</span>
+            </button>
+            <button class="reaction-btn" data-reaction="informative" data-discussion-id="{{ discussion.id }}">
+                <i class="fas fa-lightbulb"></i> Informative <span class="reaction-count">{{ discussion.get('informative', 0) }}</span>
+            </button>
+            <div class="discussion-stats">
+                <span><i class="fas fa-eye"></i> {{ discussion.views }}</span>
+                <span><i class="fas fa-comment"></i> {{ discussion.comments_count }}</span>
+            </div>
+        </div>
+        
+        <hr style="margin: 2rem 0;">
+        
+        <!-- Comment Form -->
+        <h3>Add a Comment</h3>
+        <form id="comment-form" data-discussion-id="{{ discussion.id }}">
+            <div class="form-group">
+                <textarea id="comment-content" class="form-input" rows="4" placeholder="Share your thoughts..." required></textarea>
+            </div>
+            <button type="submit" class="btn">
+                <i class="fas fa-paper-plane"></i> Post Comment
+            </button>
+        </form>
+        
+        <!-- Comments Section -->
+        <h3 style="margin-top: 2rem;">Comments ({{ discussion.comments_count }})</h3>
+        <div id="comments-container">
+            {% for comment in comments %}
+            <div class="comment-item">
+                <div class="comment-header">
+                    <div class="comment-author">
+                        <i class="fas fa-user-circle"></i>
+                        <div>
+                            <strong>{{ comment.author }}</strong>
+                            <span class="comment-date">{{ comment.created_at[:10] }}</span>
+                        </div>
+                    </div>
+                </div>
+                <p>{{ comment.content }}</p>
+                <div class="comment-actions">
+                    <button class="comment-like-btn" data-comment-id="{{ comment.id }}">
+                        <i class="fas fa-heart"></i> Like <span>{{ comment.likes }}</span>
+                    </button>
+                    <button class="reply-btn" data-comment-id="{{ comment.id }}">
+                        <i class="fas fa-reply"></i> Reply
+                    </button>
+                </div>
+                
+                <!-- Replies (if any) -->
+                {% if comment.replies %}
+                <div class="replies-container">
+                    {% for reply in comment.replies %}
+                    <div class="reply-item">
+                        <div class="reply-header">
+                            <i class="fas fa-reply fa-rotate-180"></i>
+                            <strong>{{ reply.author }}</strong>
+                            <span class="reply-date">{{ reply.created_at[:10] }}</span>
+                        </div>
+                        <p>{{ reply.content }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Handle reactions
+document.querySelectorAll('.reaction-btn').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const discussionId = this.dataset.discussionId;
+        const reaction = this.dataset.reaction || 'like';
+        
+        try {
+            const response = await fetch('/add-reaction', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    discussion_id: discussionId,
+                    reaction: reaction
+                })
+            });
+            
+            const data = await response.json();
+            if (data.success) {
+                // Update the count visually
+                const countSpan = this.querySelector('.reaction-count');
+                if (countSpan) {
+                    let currentCount = parseInt(countSpan.textContent) || 0;
+                    countSpan.textContent = currentCount + 1;
+                }
+                
+                // Add active class
+                this.classList.add('active');
+            }
+        } catch (error) {
+            console.error('Error adding reaction:', error);
+        }
+    });
+});
+
+// Handle comment submission
+document.getElementById('comment-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const discussionId = this.dataset.discussionId;
+    const content = document.getElementById('comment-content').value;
+    
+    if (!content.trim()) return;
+    
+    try {
+        const response = await fetch('/add-comment', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                discussion_id: discussionId,
+                content: content
+            })
+        });
+        
+        const data = await response.json();
+        if (data.success) {
+            // Add comment to UI
+            const comment = data.comment;
+            const commentsContainer = document.getElementById('comments-container');
+            
+            const commentHTML = `
+                <div class="comment-item">
+                    <div class="comment-header">
+                        <div class="comment-author">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <strong>${comment.author}</strong>
+                                <span class="comment-date">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p>${comment.content}</p>
+                    <div class="comment-actions">
+                        <button class="comment-like-btn" data-comment-id="${comment.id}">
+                            <i class="fas fa-heart"></i> Like <span>0</span>
+                        </button>
+                        <button class="reply-btn" data-comment-id="${comment.id}">
+                            <i class="fas fa-reply"></i> Reply
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            commentsContainer.insertAdjacentHTML('afterbegin', commentHTML);
+            
+            // Clear form
+            document.getElementById('comment-content').value = '';
+            
+            // Update comment count
+            const commentCountElements = document.querySelectorAll('h3');
+            commentCountElements.forEach(el => {
+                if (el.textContent.includes('Comments')) {
+                    const match = el.textContent.match(/\((\d+)\)/);
+                    if (match) {
+                        const currentCount = parseInt(match[1]);
+                        el.textContent = el.textContent.replace(/\(\d+\)/, `(${currentCount + 1})`);
+                    }
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Error posting comment:', error);
+        alert('Error posting comment. Please try again.');
+    }
+});
+
+// Handle comment likes
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.comment-like-btn')) {
+        const btn = e.target.closest('.comment-like-btn');
+        const countSpan = btn.querySelector('span');
+        let currentCount = parseInt(countSpan.textContent) || 0;
+        countSpan.textContent = currentCount + 1;
+        btn.classList.add('active');
+    }
+    
+    if (e.target.closest('.reply-btn')) {
+        const commentId = e.target.closest('.reply-btn').dataset.commentId;
+        const replyContent = prompt('Enter your reply:');
+        if (replyContent) {
+            // In a real app, you would send this to the server
+            alert('Reply functionality would be implemented with a backend API');
+        }
+    }
+});
+</script>
+{% endblock %}

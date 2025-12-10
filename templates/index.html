@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>🌸 Fertility Health Companion</h1>
+    <p>Your personal fertility tracking assistant - Track, understand, and empower your journey</p>
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('signup') }}" class="btn" style="margin-right: 1rem;">
+            <i class="fas fa-user-plus"></i> Get Started
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-secondary">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <h3>Cycle Tracking</h3>
+        <p>Track your menstrual cycles and predict fertility windows accurately</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-heartbeat"></i>
+        </div>
+        <h3>Symptom Monitoring</h3>
+        <p>Log symptoms, basal body temperature, and cervical mucus changes</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+        </div>
+        <h3>Fertility Predictions</h3>
+        <p>Get accurate predictions for ovulation and fertile days</p>
+    </div>
+    
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-book"></i>
+        </div>
+        <h3>Education Resources</h3>
+        <p>Learn about reproductive health and fertility awareness</p>
+    </div>
+</div>
+{% endblock %}

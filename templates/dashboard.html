@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <!-- Welcome Card -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-user"></i>
+            </div>
+            <h2>Welcome, {{ username }}! 🌸</h2>
+        </div>
+        <p>Your fertility health journey starts here. Track, understand, and empower yourself.</p>
+    </div>
+
+    <!-- Current Cycle Status -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <h2>Current Cycle Status</h2>
+        </div>
+        
+        {% if current_day > 0 %}
+        <div class="cycle-phase">
+            <div class="phase-emoji">
+                {% if current_phase == "Menstrual" %}🩸
+                {% elif current_phase == "Follicular" %}🌱
+                {% elif current_phase == "Ovulatory" %}🥚
+                {% else %}🌙{% endif %}
+            </div>
+            <h3>Day {{ current_day }} - {{ current_phase }} Phase</h3>
+            <p>Track your symptoms and patterns</p>
+        </div>
+        {% else %}
+        <p>Start by recording your first period to get personalized insights!</p>
+        <a href="{{ url_for('cycle_tracker') }}" class="btn">Start Tracking</a>
+        {% endif %}
+    </div>
+
+    <!-- Fertility Window -->
+    {% if fertile_data %}
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-baby"></i>
+            </div>
+            <h2>Fertility Window</h2>
+        </div>
+        <div class="cycle-phase {% if fertile_data.current_cycle_day >= 10 and fertile_data.current_cycle_day <= 16 %}fertile-high{% else %}fertile-low{% endif %}">
+            <h3>{% if fertile_data.current_cycle_day >= 10 and fertile_data.current_cycle_day <= 16 %}High Fertility 🎯{% else %}Low Fertility{% endif %}</h3>
+            <p><strong>Fertile Window:</strong> {{ fertile_data.fertile_start }} to {{ fertile_data.fertile_end }}</p>
+            <p><strong>Ovulation:</strong> {{ fertile_data.ovulation_day }}</p>
+            <p><strong>Next Period:</strong> {{ fertile_data.next_period }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ cycle_count }}</div>
+            <p>Cycles Tracked</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ symptom_count }}</div>
+            <p>Symptoms Logged</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ current_day }}</div>
+            <p>Current Cycle Day</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ recent_cycles|length }}</div>
+            <p>Recent Records</p>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h2>Quick Actions</h2>
+        </div>
+        <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <a href="{{ url_for('cycle_tracker') }}" class="btn">
+                <i class="fas fa-plus"></i> Record Period
+            </a>
+            <a href="{{ url_for('fertility_calculator') }}" class="btn btn-secondary">
+                <i class="fas fa-calculator"></i> Fertility Calculator
+            </a>
+            <a href="{{ url_for('education') }}" class="btn btn-success">
+                <i class="fas fa-book"></i> Learn More
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card">
+        <div class="card-header">
+            <div class="card-icon">
+                <i class="fas fa-history"></i>
+            </div>
+            <h2>Recent Activity</h2>
+        </div>
+        {% if recent_cycles %}
+        <h4>Last 3 Cycles:</h4>
+        <ul class="insight-list">
+            {% for cycle in recent_cycles %}
+            <li class="insight-item">
+                <i class="fas fa-calendar"></i>
+                {{ cycle.period_start }} to {{ cycle.period_end }} 
+                ({{ cycle.flow_level|title }} flow)
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>No cycles recorded yet. Start tracking to see your patterns!</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
